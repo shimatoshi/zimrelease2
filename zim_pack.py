@@ -32,6 +32,20 @@ def inline_remote_images(html):
         except Exception as e:
             print("WARNING",url,e); return m.group(0)
     return pat.sub(repl,html)
+def autolink(html):
+    """<a> の外で文字のまま書かれた URL をリンクにする(style・script・タグの属性には触れない)。"""
+    out,depth,skip=[],0,False
+    for part in re.split(r"(<[^>]+>)",html):
+        if part.startswith("<"):
+            m=re.match(r"<(/?[a-zA-Z0-9]+)",part); tag=m.group(1).lower() if m else ""
+            if tag=="a": depth+=1
+            elif tag=="/a": depth=max(0,depth-1)
+            elif tag in ("style","script"): skip=True
+            elif tag in ("/style","/script"): skip=False
+            out.append(part)
+        elif depth or skip: out.append(part)
+        else: out.append(re.sub(r"https?://[^\s<>\"'）」、。]+",lambda m:f'<a href="{m.group(0)}">{m.group(0)}</a>',part))
+    return "".join(out)
 def local_assets(html,base):
     """HTML から相対参照されていて、base の下に実在するファイル {ZIM内のパス: ファイル}。"""
     base=os.path.abspath(base); out={}
@@ -57,7 +71,7 @@ class FileItem(Item):
     def get_hints(self): return {Hint.FRONT_ARTICLE:False}
 def main():
     p=argparse.ArgumentParser(); p.add_argument("input"); p.add_argument("output"); p.add_argument("--title"); p.add_argument("--lang",default="ja"); a=p.parse_args()
-    html=inline_remote_images(open(a.input,encoding="utf-8").read()); title=a.title or extract_title(html); lang=LANG_MAP.get(a.lang,a.lang)
+    html=autolink(inline_remote_images(open(a.input,encoding="utf-8").read())); title=a.title or extract_title(html); lang=LANG_MAP.get(a.lang,a.lang)
     assets={k:v for k,v in local_assets(html,os.path.dirname(a.input)).items() if k!="index.html"}
     c=Creator(a.output).config_indexing(True,lang)
     with c:
