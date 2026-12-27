@@ -8,7 +8,7 @@ def extract_title(html):
     m=re.search(r"<title[^>]*>(.*?)</title>",html,re.S|re.I)
     return m.group(1).strip() if m else "Untitled"
 def inline_remote_images(html):
-    pat=re.compile(r'(<img\\b[^>]*?\\bsrc\\s*=\\s*)(["\\'])(https?://[^"\\']+)\\2',re.I); cache={}
+    pat=re.compile(r'(<img\b[^>]*?\bsrc\s*=\s*)(["\'])(https?://[^"\']+)\2',re.I); cache={}
     def repl(m):
         url=m.group(3)
         try:
