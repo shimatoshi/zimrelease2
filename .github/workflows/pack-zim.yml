@@ -63,4 +63,4 @@ jobs:
           SLUG="${{ matrix.slug }}"
           gh release delete "$SLUG" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$SLUG" --title "$ZIM_TITLE" --notes "auto-packed by zimrelease2 CI"
-          gh release upload "$SLUG" "$SLUG.zim#${ZIM_TITLE}#application/x-openzim"
+          gh release upload "$SLUG" "$SLUG.zim#${ZIM_TITLE}"
